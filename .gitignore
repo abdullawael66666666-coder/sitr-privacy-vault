@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling / editors
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Sitr user data — NEVER commit
+# Vaults and databases
+*.vault
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+vault/
+data/
+
+# Local AI models and runtimes (user-provided, never bundled)
+models/
+*.gguf
+*.bin
+llama.cpp/
+llama-server*
+llama-cli*
+
+# Documents users sanitize/restore locally
+*.safe.txt
+*.restored.txt
+private/
+input/
+output/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.*
+config.local.*

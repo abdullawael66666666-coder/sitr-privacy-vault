@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sitr"
+version = "1.0.0"
+description = "Sitr — Offline Privacy Vault: detect, redact and pseudonymize sensitive data locally before sharing text externally"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+    { name = "Abdullah" },
+]
+keywords = ["privacy", "redaction", "pseudonymization", "offline", "pii", "vault"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Text Processing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+pdf = ["pypdf"]
+
+[project.scripts]
+sitr = "sitr.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/abdullawael66666666-coder/sitr-privacy-vault"
+Documentation = "docs/ARCHITECTURE.md"
+
+[tool.setuptools.packages.find]
+include = ["sitr*"]
+
+[tool.setuptools.package-data]
+sitr = ["web/*.html", "web/*.css", "web/*.js"]
