@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitr — Offline Privacy Vault</title>
+<meta name="description" content="Sanitize text locally before sharing it with external AI tools. Nothing leaves this device.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+    </div>
+    <div>
+      <h1>Sitr <span class="brand-ar" lang="ar">ستر</span></h1>
+      <p class="brand-sub">Offline Privacy Vault</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <p class="health" id="health" role="status" aria-live="polite">
+      <span class="dot dot-unknown" id="health-dot" aria-hidden="true"></span>
+      <span id="health-text">Checking local service…</span>
+    </p>
+    <button type="button" class="btn btn-ghost" id="theme-toggle" aria-pressed="false">
+      <span id="theme-toggle-label">Light theme</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="layout">
+  <section class="notice" aria-label="Privacy notice">
+    <p><strong>Private by design.</strong> Sitr runs entirely on this device. Your text is processed by the local service on this machine and is never sent to any external server, account, or AI provider.</p>
+    <p class="notice-warn"><strong>Honest limit:</strong> detection is pattern-based and is <em>not guaranteed complete</em>. Always review the findings and the sanitized output yourself before sharing anything.</p>
+  </section>
+
+  <div class="grid">
+    <!-- Input column -->
+    <section class="card" aria-labelledby="input-heading">
+      <div class="card-head">
+        <h2 id="input-heading">1 · Your text</h2>
+        <span class="char-count" id="char-count" aria-live="polite">0 characters</span>
+      </div>
+
+      <label class="field-label" for="input-text">Paste text to inspect or sanitize</label>
+      <textarea id="input-text" dir="auto" rows="12" spellcheck="false"
+        placeholder="Paste a prompt, document excerpt, log, or message here…&#10;&#10;الصق النص هنا — Arabic and English can be mixed freely."></textarea>
+
+      <div class="row row-wrap">
+        <label class="btn btn-secondary file-btn" for="file-input">
+          Load a file (.txt, .md, .csv, .json)
+        </label>
+        <input type="file" id="file-input" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" class="visually-hidden">
+        <button type="button" class="btn btn-ghost" id="clear-input">Clear</button>
+        <span class="file-name" id="file-name" aria-live="polite"></span>
+      </div>
+      <p class="hint">Files are read in your browser on this device; only the text you then analyze or sanitize is sent to the local Sitr service.</p>
+
+      <fieldset class="group">
+        <legend>Sanitize mode</legend>
+        <div class="mode-grid" role="radiogroup" aria-label="Sanitize mode">
+          <label class="mode">
+            <input type="radio" name="mode" value="pseudonymize" checked>
+            <span class="mode-name">Pseudonymize</span>
+            <span class="mode-desc">Replace with stable placeholders like <code>[EMAIL_1]</code>. Reversible with the vault.</span>
+          </label>
+          <label class="mode">
+            <input type="radio" name="mode" value="redact">
+            <span class="mode-name">Redact</span>
+            <span class="mode-desc">Remove values entirely. Not reversible.</span>
+          </label>
+          <label class="mode">
+            <input type="radio" name="mode" value="mask">
+            <span class="mode-name">Mask</span>
+            <span class="mode-desc">Hide most characters, keep a hint of shape.</span>
+          </label>
+          <label class="mode">
+            <input type="radio" name="mode" value="hash">
+            <span class="mode-name">Hash</span>
+            <span class="mode-desc">Replace with a one-way hash. Same value, same hash.</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>Categories to detect</legend>
+        <div class="checks" id="category-checks">
+          <label><input type="checkbox" name="category" value="contact" checked> Contact <span class="check-hint">emails, phones</span></label>
+          <label><input type="checkbox" name="category" value="financial" checked> Financial <span class="check-hint">cards, IBAN, accounts</span></label>
+          <label><input type="checkbox" name="category" value="identity" checked> Identity <span class="check-hint">IDs, names in context</span></label>
+          <label><input type="checkbox" name="category" value="secret" checked> Secrets <span class="check-hint">keys, tokens, passwords</span></label>
+          <label><input type="checkbox" name="category" value="network" checked> Network <span class="check-hint">IPs, URLs with credentials</span></label>
+          <label><input type="checkbox" name="category" value="location" checked> Location <span class="check-hint">addresses, coordinates</span></label>
+          <label><input type="checkbox" name="category" value="custom" checked> Custom terms <span class="check-hint">your list below</span></label>
+        </div>
+      </fieldset>
+
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="custom-terms">Custom terms to hide</label>
+          <textarea id="custom-terms" dir="auto" rows="3" spellcheck="false"
+            placeholder="One per line, e.g. a project codename or a person's name"></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="allowlist">Allowlist (never hide)</label>
+          <textarea id="allowlist" dir="auto" rows="3" spellcheck="false"
+            placeholder="One per line, e.g. a public support email"></textarea>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label class="field-label" for="min-confidence">Minimum confidence: <output id="min-confidence-out" for="min-confidence">50%</output></label>
+          <input type="range" id="min-confidence" min="0" max="100" step="5" value="50">
+          <p class="hint">Used by Analyze. Lower catches more, with more false positives.</p>
+        </div>
+        <div>
+          <label class="field-label" for="session-name">Session name <span class="optional">(optional)</span></label>
+          <input type="text" id="session-name" dir="auto" autocomplete="off" placeholder="e.g. lecture-notes-dec">
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="passphrase">Vault passphrase <span class="optional">(optional, for reversible sessions)</span></label>
+        <input type="password" id="passphrase" autocomplete="new-password" placeholder="Used only on this device to protect saved mappings">
+        <p class="hint">With a passphrase, mappings can be saved as a session and restored later. Without one, keep the mappings shown after sanitizing if you need to restore. The passphrase is never stored by this page.</p>
+      </div>
+
+      <div class="row row-actions">
+        <button type="button" class="btn btn-secondary" id="analyze-btn">Analyze</button>
+        <button type="button" class="btn btn-primary" id="sanitize-btn">Sanitize</button>
+        <button type="button" class="btn btn-ghost" id="suggest-btn" disabled>Ask local AI for suggestions</button>
+      </div>
+      <p class="hint" id="local-ai-status" role="status">Local AI: checking…</p>
+      <p class="status" id="input-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Results column -->
+    <div class="stack">
+      <section class="card" aria-labelledby="findings-heading">
+        <div class="card-head">
+          <h2 id="findings-heading">2 · Findings</h2>
+          <span class="counts" id="counts" aria-live="polite"></span>
+        </div>
+        <p class="empty" id="findings-empty">Nothing analyzed yet. Paste text and choose <strong>Analyze</strong> to preview what Sitr would hide, or go straight to <strong>Sanitize</strong>.</p>
+        <div class="table-wrap" id="findings-wrap" hidden>
+          <table>
+            <caption class="visually-hidden">Detected sensitive items</caption>
+            <thead>
+              <tr><th scope="col">Type</th><th scope="col">Preview</th><th scope="col">Confidence</th><th scope="col">Position</th></tr>
+            </thead>
+            <tbody id="findings-body"></tbody>
+          </table>
+        </div>
+        <div id="suggestions" hidden>
+          <h3>Local AI suggestions — review manually</h3>
+          <p class="hint">Suggestions are never applied automatically. If one is correct, add it to your custom terms and sanitize again.</p>
+          <ul class="suggestion-list" id="suggestion-list"></ul>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="output-heading">
+        <div class="card-head">
+          <h2 id="output-heading">3 · Sanitized output</h2>
+          <span class="counts" id="session-info" aria-live="polite"></span>
+        </div>
+        <label class="visually-hidden" for="output-text">Sanitized text</label>
+        <textarea id="output-text" dir="auto" rows="10" readonly spellcheck="false"
+          placeholder="Sanitized text will appear here, ready to copy into an external tool."></textarea>
+        <div class="row row-wrap">
+          <button type="button" class="btn btn-primary" id="copy-btn" disabled>Copy sanitized text</button>
+          <button type="button" class="btn btn-secondary" id="download-btn" disabled>Download .txt</button>
+          <button type="button" class="btn btn-ghost" id="download-mappings-btn" disabled>Download mappings JSON</button>
+        </div>
+        <p class="hint" id="mappings-hint" hidden>Mappings can reverse pseudonymization. Treat the mappings file like the original secret: keep it on this device and never share it with the sanitized text.</p>
+        <p class="status" id="output-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card" aria-labelledby="restore-heading">
+        <div class="card-head">
+          <h2 id="restore-heading">4 · Restore</h2>
+        </div>
+        <p class="hint">Paste text containing Sitr placeholders (for example an AI reply) to put the original values back. Restore uses the mappings from your last sanitize in this tab when available; otherwise provide a saved session ID and its passphrase, or load a mappings JSON file.</p>
+        <label class="field-label" for="restore-text">Text to restore</label>
+        <textarea id="restore-text" dir="auto" rows="6" spellcheck="false" placeholder="Paste text with placeholders like [EMAIL_1] here…"></textarea>
+        <div class="two-col">
+          <div>
+            <label class="field-label" for="restore-session-id">Session ID <span class="optional">(if not using last sanitize)</span></label>
+            <input type="text" id="restore-session-id" autocomplete="off" placeholder="Session ID from a saved sanitize">
+          </div>
+          <div>
+            <label class="field-label" for="restore-passphrase">Session passphrase</label>
+            <input type="password" id="restore-passphrase" autocomplete="current-password" placeholder="Passphrase used when saving">
+          </div>
+        </div>
+        <div class="row row-wrap">
+          <label class="btn btn-secondary file-btn" for="mappings-file">Load mappings JSON</label>
+          <input type="file" id="mappings-file" accept=".json,application/json" class="visually-hidden">
+          <span class="file-name" id="mappings-file-name" aria-live="polite"></span>
+        </div>
+        <div class="row row-actions">
+          <button type="button" class="btn btn-primary" id="restore-btn">Restore originals</button>
+          <button type="button" class="btn btn-secondary" id="use-output-btn">Use sanitized output as restore input</button>
+        </div>
+        <label class="field-label" for="restored-text">Restored text</label>
+        <textarea id="restored-text" dir="auto" rows="6" readonly spellcheck="false" placeholder="Restored text will appear here."></textarea>
+        <div class="row row-wrap">
+          <button type="button" class="btn btn-secondary" id="copy-restored-btn" disabled>Copy restored text</button>
+        </div>
+        <p class="status" id="restore-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Sitr runs locally and works offline. Detection is assistive, not a guarantee — your review is the final step before sharing.</p>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
